@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wait for ROS Serial</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: Inter, sans-serif; background-color: #1e293b; color: #f8fafc; }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid #a855f7; /* purple-500 */
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-md text-center">
+            <h1 class="text-3xl font-extrabold text-purple-400 mb-6">Scan Barcode with Serial</h1>
+            
+            {% if request.args.get('error') %}
+            <div class="p-4 bg-red-900/50 border border-red-500 rounded-lg text-red-300 mb-6">
+                <p class="font-semibold">Operation Failed:</p>
+                <p>{{ request.args.get('error') }}</p>
+            </div>
+            {% endif %}
+
+            <p class="text-lg text-gray-300 mb-8">
+                Click "Scan" to listen for serial number on a detection topic published by zbar detector.
+            </p>
+
+            <form method="POST" action="{{ url_for('trigger_ros_read') }}" class="space-y-4">
+                <button type="submit" class="w-full py-3 px-4 bg-purple-600 hover:bg-purple-700 rounded-lg text-white font-semibold transition duration-200 shadow-md">
+                    Scan Image
+                </button>
+            </form>
+
+            <div class="mt-8 text-center">
+                <a href="{{ url_for('encode_page') }}" class="text-purple-400 hover:text-purple-300 transition duration-200 text-sm">
+                    ← Back to Manual Encoding
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

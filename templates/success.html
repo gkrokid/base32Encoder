@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encoding Success</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: Inter, sans-serif; background-color: #1e293b; color: #f8fafc; }
+        .animate-fade-in { animation: fadeIn 0.5s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-md text-center animate-fade-in border border-green-500/30">
+            
+            {% if success %}
+                <div class="mb-6">
+                    <div class="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center mx-auto mb-4 shadow-lg shadow-green-500/50">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+                        </svg>
+                    </div>
+                    <h1 class="text-3xl font-extrabold text-green-400">Scan Success!</h1>
+                </div>
+
+                <div class="space-y-6">
+                    <div class="bg-gray-700/50 p-4 rounded-lg border border-gray-600">
+                        <p class="text-xs text-gray-400 uppercase tracking-wider mb-1">Scanned Serial</p>
+                        <p class="text-2xl font-mono text-white tracking-widest">{{ input_value }}</p>
+                    </div>
+
+                    <div class="relative">
+                        <div class="absolute inset-0 flex items-center" aria-hidden="true">
+                            <div class="w-full border-t border-gray-600"></div>
+                        </div>
+                        <div class="relative flex justify-center">
+                            <span class="px-2 bg-gray-800 text-sm text-gray-500">Encoded To</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-blue-900/40 p-5 rounded-lg border border-blue-500/50 shadow-inner">
+                        <p class="text-xs text-blue-300 uppercase tracking-wider mb-2">Crockford Base32 ID</p>
+                        <p class="text-4xl font-mono font-bold text-white tracking-widest break-all">{{ encoded_id }}</p>
+                        <p class="text-xs mt-3 text-blue-400/70">Checksum Char: <span class="font-bold">{{ checksum_char }}</span></p>
+                    </div>
+                </div>
+
+            {% else %}
+                <h1 class="text-2xl font-bold text-red-500 mb-4">Processing Error</h1>
+                <div class="bg-red-900/50 border border-red-500 rounded-lg p-4 text-red-200 mb-6">
+                    {{ error }}
+                </div>
+            {% endif %}
+
+            <div class="mt-8 grid grid-cols-2 gap-4">
+                <a href="{{ url_for('wait_and_encode_page') }}" class="py-2 px-4 bg-gray-700 hover:bg-gray-600 rounded-lg text-gray-200 text-sm font-semibold transition">
+                    ↺ Read Again
+                </a>
+                <a href="{{ url_for('encode_page') }}" class="py-2 px-4 bg-blue-600 hover:bg-blue-700 rounded-lg text-white text-sm font-semibold transition">
+                    Done / Home
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

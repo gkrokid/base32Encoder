@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Decode & Validate Checksum</title>
+    <title>Input RobotId & Validate</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         body { font-family: Inter, sans-serif; background-color: #1e293b; color: #f8fafc; }
@@ -13,8 +13,8 @@
 <body>
     <div class="min-h-screen flex items-center justify-center p-4">
         <div class="bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-md">
-            <h1 class="text-3xl font-extrabold text-green-400 mb-6 text-center">Decode & Validate Checksum</h1>
-            <p class="text-sm text-gray-400 mb-6 text-center">Enter the Crockford ID in the required grouped format (XXX-XXX-XX).</p>
+            <h1 class="text-3xl font-extrabold text-green-400 mb-6 text-center">Input RobotId</h1>
+            <p class="text-sm text-gray-400 mb-6 text-center">Enter the Robot ID (Crockford Base32) in the required format (XXX-XXX-XX).</p>
             
             <form method="POST" action="/decode" class="space-y-4">
                 <label for="base32_input" class="block text-sm font-medium text-gray-300">Grouped Alphanumeric ID (8 data chars):</label>
@@ -27,7 +27,7 @@
                        placeholder="e.g., G5P-5K1-Y8">
                 
                 <button type="submit" class="w-full py-2 px-4 bg-green-600 hover:bg-green-700 rounded-lg text-white font-semibold transition duration-200 shadow-md">
-                    Validate & Decode
+                    Input RobotId & Validate
                 </button>
             </form>
             
@@ -59,6 +59,13 @@
             <div class="mt-8 text-center">
                 <a href="/encode" class="text-green-400 hover:text-green-300 transition duration-200 text-sm">
                     ← Go to Encoding
+                </a>
+            </div>
+
+            <!-- Link to ROS Wait Screen -->
+            <div class="mt-8 text-center">
+                <a href="{{ url_for('wait_and_encode_page') }}" class="text-purple-400 hover:text-purple-300 transition duration-200 text-sm">
+                    View Live ROS Serial Encoding →
                 </a>
             </div>
         </div>
