@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Decode & Validate Checksum</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: Inter, sans-serif; background-color: #1e293b; color: #f8fafc; }
+        .result-box { transition: all 0.3s ease; }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-md">
+            <h1 class="text-3xl font-extrabold text-green-400 mb-6 text-center">Decode & Validate Checksum</h1>
+            <p class="text-sm text-gray-400 mb-6 text-center">Enter the Crockford ID in the required grouped format (XXX-XXX-XX).</p>
+            
+            <form method="POST" action="/decode" class="space-y-4">
+                <label for="base32_input" class="block text-sm font-medium text-gray-300">Grouped Alphanumeric ID (8 data chars):</label>
+                <input type="text" id="base32_input" name="base32_input" required 
+                       maxlength="10" 
+                       pattern="[0-9A-Za-z]{3}-[0-9A-Za-z]{3}-[0-9A-Za-z]{2}" 
+                       title="Must follow the format XXX-XXX-XX (e.g., G5P-5K1-Y8)"
+                       value="{{ input_value if input_value }}"
+                       class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-green-500 focus:border-green-500 text-white uppercase" 
+                       placeholder="e.g., G5P-5K1-Y8">
+                
+                <button type="submit" class="w-full py-2 px-4 bg-green-600 hover:bg-green-700 rounded-lg text-white font-semibold transition duration-200 shadow-md">
+                    Validate & Decode
+                </button>
+            </form>
+            
+            {% if decoded_result %}
+            <div class="result-box mt-8 p-5 rounded-lg border 
+                {% if decoded_result.valid %} border-green-500 bg-green-900/50 {% else %} border-red-500 bg-red-900/50 {% endif %}">
+                
+                <p class="text-xl font-bold mb-3">Integrity Check: 
+                    {% if decoded_result.valid %} <span class="text-green-400">SUCCESS</span> {% else %} <span class="text-red-400">FAILED</span> {% endif %}
+                </p>
+
+                <p class="text-sm text-gray-300 mb-1">Decoded Integer Serial:</p>
+                <p class="text-2xl font-mono break-all text-white">{{ decoded_result.serial_number }}</p>
+                
+                <p class="text-xs mt-4 text-gray-300">Checksum Received: {{ decoded_result.input_checksum }}</p>
+                {% if not decoded_result.valid %}
+                    <p class="text-xs text-red-300">Checksum Expected: {{ decoded_result.expected_checksum }}</p>
+                    <p class="text-xs mt-2 text-red-300">Note: A single typing error will cause validation to fail.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if error %}
+            <div class="mt-4 p-3 bg-red-900/50 border border-red-500 rounded-lg text-red-300">
+                <p>Error: {{ error }}</p>
+            </div>
+            {% endif %}
+            
+            <div class="mt-8 text-center">
+                <a href="/encode" class="text-green-400 hover:text-green-300 transition duration-200 text-sm">
+                    ← Go to Encoding
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const inputField = document.getElementById('base32_input');
+            
+            if (inputField) {
+                inputField.addEventListener('input', (event) => {
+                    let value = event.target.value.toUpperCase();
+                    
+                    // 1. Remove all non-alphanumeric characters (and existing hyphens)
+                    // Crockford Base32 alphabet is 0-9 and A-Z (excluding I, L, O, U)
+                    // We allow all alphanumeric here, letting the server handle the invalid chars.
+                    value = value.replace(/[^0-9A-Z]/g, ''); 
+                    
+                    // Limit to 8 data characters
+                    const dataChars = value.substring(0, 8); 
+
+                    let formattedValue = '';
+
+                    // 2. Insert hyphens at the required positions (3 and 6)
+                    if (dataChars.length > 0) {
+                        formattedValue += dataChars.substring(0, 3);
+                    }
+                    if (dataChars.length > 3) {
+                        formattedValue += '-' + dataChars.substring(3, 6);
+                    }
+                    if (dataChars.length > 6) {
+                        formattedValue += '-' + dataChars.substring(6, 8);
+                    }
+                    
+                    // Update the input field
+                    event.target.value = formattedValue;
+                });
+            }
+        });
+    </script>
+</body>
+</html>

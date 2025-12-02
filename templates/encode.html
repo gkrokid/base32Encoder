@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Encode Serial (Base32)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: Inter, sans-serif; background-color: #1e293b; color: #f8fafc; }
+        .result-box { transition: all 0.3s ease; }
+    </style>
+</head>
+<body>
+    <div class="min-h-screen flex items-center justify-center p-4">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl w-full max-w-md">
+            <h1 class="text-3xl font-extrabold text-blue-400 mb-6 text-center">Encode Serial (Base32)</h1>
+            <p class="text-sm text-gray-400 mb-6 text-center">Convert 10-digit number into a compact, checksummed ID.</p>
+            
+            <form method="POST" action="/encode" class="space-y-4">
+                <label for="serial_input" class="block text-sm font-medium text-gray-300">10-Digit Numerical Serial:</label>
+                <input type="text" id="serial_input" name="serial_input" required 
+                       maxlength="10" pattern="\d{1,10}" title="Must be up to 10 digits"
+                       value="{{ input_value if input_value }}"
+                       class="w-full px-4 py-2 bg-gray-700 border border-gray-600 rounded-lg focus:ring-blue-500 focus:border-blue-500 text-white" 
+                       placeholder="e.g., 1234567890">
+                
+                <button type="submit" class="w-full py-2 px-4 bg-blue-600 hover:bg-blue-700 rounded-lg text-white font-semibold transition duration-200 shadow-md">
+                    Generate Base32 ID
+                </button>
+            </form>
+            
+            {% if encoded_id %}
+            <div class="result-box mt-8 p-5 bg-blue-900/50 border border-blue-500 rounded-lg">
+                <p class="text-xs text-blue-300 mb-2">Encoded ID (with Checksum):</p>
+                <p class="text-3xl font-mono break-all text-white">{{ encoded_id }}</p>
+                <p class="text-xs mt-3 text-gray-300">Checksum: {{ checksum_char }}</p>
+            </div>
+            {% endif %}
+            
+            {% if error %}
+            <div class="mt-4 p-3 bg-red-900/50 border border-red-500 rounded-lg text-red-300">
+                <p>Error: {{ error }}</p>
+            </div>
+            {% endif %}
+
+            <div class="mt-8 text-center">
+                <a href="/decode" class="text-blue-400 hover:text-blue-300 transition duration-200 text-sm">
+                    Go to Decoding & Validation →
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
